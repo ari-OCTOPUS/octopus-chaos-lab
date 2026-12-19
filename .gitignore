@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.log
+_temp_*.mjs
+DEVPOST_SUBMISSION_PACK.md

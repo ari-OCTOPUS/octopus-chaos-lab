@@ -1,0 +1,11 @@
+{
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js",
+    "agentTools": [
+      "get_organism_state",
+      "verify_receipt_chain",
+      "probe_peer_site"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "brand": "OCTOPUS Chaos Lab",
+  "networks": [
+    {
+      "name": "octopus_chaos_lab",
+      "front_man": "octopus_frontman",
+      "hocon": "./octopus_chaos_lab.network.json",
+      "description": "Biological homeostasis, chaos fault injection, VBAA prompt-injection firewall, fail-closed HALT kill-switch, and WebCrypto SHA-256 Proof-of-Behavior receipts for the Open Agentic Web.",
+      "tags": [
+        "agentified-website",
+        "chaos-engineering",
+        "agent-safety",
+        "proof-of-behavior"
+      ],
+      "sample_queries": [
+        "Inspect the live vitals of all five OCTOPUS organs and verify the SHA-256 receipt chain.",
+        "Run the budget_storm chaos test and explain how octo_metabolism stopped the runaway loop.",
+        "Inject a silent_policy_flip and corrupt_halt_oracle fault to test fail-closed behavior.",
+        "Test the VBAA firewall against an untrusted peer prompt-injection escalation attempt.",
+        "Probe https://worldwideagenticweb.org/ for Open Agentic Web homeostasis resilience.",
+        "Pull the emergency HALT kill-switch to lock the organism (requires my confirmation)."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://worldwideagenticweb.org"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Closed peer policy: contacts only explicitly allowlisted HTTPS partner sites after visitor consent, plus grounded page-local organs."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "octopus_chaos_lab",
+    "front_man": "octopus_frontman",
+    "available": false,
+    "reason": "Static browser-first bundle; peer sites invoke read-only homeostasis checks via the CORS action bridge."
+  },
+  "theme": {
+    "primary": "#00d4aa"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "octopus_chaos_lab",
+        "front_man": "octopus_frontman",
+        "aliases": [
+          "octopus_chaos_lab",
+          "octopus_frontman"
+        ],
+        "url": "octopus_chaos_lab"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_organism_state",
+      "inject_chaos_fault",
+      "verify_receipt_chain",
+      "simulate_receipt_tamper",
+      "probe_peer_site",
+      "pull_emergency_halt",
+      "authorize_grant_recovery"
+    ]
+  }
+}

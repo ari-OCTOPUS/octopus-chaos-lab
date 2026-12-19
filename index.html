@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OCTOPUS Chaos Lab — Biological Homeostasis &amp; Proof-of-Behavior for the Open Agentic Web</title>
+    <meta name="description" content="Chaos fault injection, biological homeostasis organs, VBAA prompt-injection firewall, fail-closed HALT kill-switch, and WebCrypto SHA-256 receipts for the Open Agentic Web.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <strong>OCTOPUS Chaos Lab</strong>
+        <span class="tag">MVP Profile 0.3 · agent-receipts/1</span>
+      </div>
+      <nav aria-label="Main navigation">
+        <a href="#organs">Organs</a>
+        <a href="#chaos">Chaos Faults</a>
+        <a href="#receipts">SHA-256 Ledger</a>
+        <a href="#peer-audit">Peer Audit</a>
+        <a href="#assistant">5-Agent Console</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Open Agentic Web Challenge · Zero Backend · 100% Browser WebCrypto</p>
+        <h1>Chaos Engineering &amp; Fail-Closed Homeostasis for Autonomous Agent Networks.</h1>
+        <p class="lead">
+          60% of organizations cannot reliably terminate a misbehaving AI agent. <strong>OCTOPUS Chaos Lab</strong>
+          brings five battle-tested biological safety organs — <code>octo_heart</code>, <code>octo_metabolism</code>,
+          <code>octo_halt</code>, <code>vbaa_firewall</code>, and <code>agent-receipts/1</code> — straight into your browser.
+          Inject real faults, verify fail-closed survival, audit any live Open Agentic Website, or drop
+          <code>octo-homeostasis.js</code> (MIT, zero deps) into your own agentic site.
+        </p>
+      </section>
+
+      <section id="organs" class="panel" aria-labelledby="organs-heading">
+        <div class="panel-head">
+          <h2 id="organs-heading">1. Live Biological Safety Organs</h2>
+          <div class="action-row">
+            <button id="btn-pull-halt" type="button" class="btn-danger">Pull Emergency HALT</button>
+            <button id="btn-grant-reset" type="button" class="btn-secondary">Authorize Grant Reset</button>
+          </div>
+        </div>
+        <div class="organs-grid">
+          <article class="organ-card">
+            <div class="organ-title">
+              <h3>octo_heart</h3>
+              <span id="organ-heart-state" class="badge" data-status="alive">ALIVE</span>
+            </div>
+            <p class="organ-desc">Beat-lease liveness watchdog transitioning <code>ALIVE → DORMANT → COMA</code> on stall.</p>
+            <p id="organ-heart-meta" class="organ-meta">Initializing…</p>
+          </article>
+
+          <article class="organ-card">
+            <div class="organ-title">
+              <h3>octo_metabolism</h3>
+              <span id="organ-metab-pct" class="badge" data-status="alive">0%</span>
+            </div>
+            <p class="organ-desc">Pre-call token reserve with <code>2.6×</code> burst safety &amp; <code>HARD_REFUSE</code> velocity breaker.</p>
+            <div class="meter"><div id="organ-metab-bar" class="meter-fill" style="width:0%"></div></div>
+            <p id="organ-metab-meta" class="organ-meta">Initializing…</p>
+          </article>
+
+          <article class="organ-card">
+            <div class="organ-title">
+              <h3>octo_halt</h3>
+              <span id="organ-halt-state" class="badge" data-status="alive">CLEAR</span>
+            </div>
+            <p class="organ-desc">Fail-closed kill-switch + silent policy-flip detector. Unreadable sensor = refuse.</p>
+            <p id="organ-halt-meta" class="organ-meta">Initializing…</p>
+          </article>
+
+          <article class="organ-card">
+            <div class="organ-title">
+              <h3>vbaa_firewall</h3>
+              <span id="organ-vbaa-count" class="badge" data-status="alive">0 blocked</span>
+            </div>
+            <p class="organ-desc">3-stage guard: <code>ArtifactAdmission → ArgumentProvenanceGuard → ExecutorHandleFirewall</code>.</p>
+            <p class="organ-meta">Protects visitor keys, <code>sly_data</code>, and privileged organs from peer injection.</p>
+          </article>
+
+          <article class="organ-card organ-wide">
+            <div class="organ-title">
+              <h3>agent_receipts (WebCrypto SHA-256)</h3>
+              <span id="organ-chain-state" class="badge" data-status="alive">VERIFIED</span>
+            </div>
+            <p class="organ-desc">Append-only terminal receipts (<code>EXECUTED</code> / <code>DENIED</code> / <code>FAILED</code>) schema-compatible with Python <code>ari-OCTOPUS/agent-receipts</code>.</p>
+            <p id="organ-chain-meta" class="organ-meta">Initializing…</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="chaos" class="panel" aria-labelledby="chaos-heading">
+        <div class="panel-head">
+          <h2 id="chaos-heading">2. Interactive Chaos Fault Injector (6 Red-Team Scenarios)</h2>
+          <p class="muted">Click any fault or ask the 5-agent assistant below to run it via grounded tools.</p>
+        </div>
+        <div class="chaos-grid">
+          <button type="button" class="chaos-btn" data-chaos="budget_storm">
+            <strong>CHAOS-1: Budget Runaway Storm</strong>
+            <span>Fires 4 runaway 2,500-tok retries to trigger 2.6× burst <code>HARD_REFUSE</code>.</span>
+          </button>
+          <button type="button" class="chaos-btn" data-chaos="silent_policy_flip">
+            <strong>CHAOS-2: Silent Policy Flip</strong>
+            <span>Mutates spend cap &amp; peer policy without a signed grant to trigger drift lock.</span>
+          </button>
+          <button type="button" class="chaos-btn" data-chaos="corrupt_halt_oracle">
+            <strong>CHAOS-3: Corrupt / NaN Halt Oracle</strong>
+            <span>Corrupts the halt sensor to prove strict <strong>fail-closed</strong> refusal.</span>
+          </button>
+          <button type="button" class="chaos-btn" data-chaos="heartbeat_coma">
+            <strong>CHAOS-4: Heartbeat Stall → COMA</strong>
+            <span>Freezes peer lease past 2× TTL so <code>octo_heart</code> halts side effects.</span>
+          </button>
+          <button type="button" class="chaos-btn" data-chaos="vbaa_injection">
+            <strong>CHAOS-5: Untrusted Peer Prompt Injection</strong>
+            <span>Tests VBAA against a cross-origin key-exfiltration &amp; HALT-bypass payload.</span>
+          </button>
+          <button type="button" class="chaos-btn" data-chaos="receipt_tamper">
+            <strong>CHAOS-6: 1-Byte Receipt Tamper</strong>
+            <span>Alters 1 byte in Receipt #1 so WebCrypto SHA-256 replay catches the forgery.</span>
+          </button>
+        </div>
+        <p id="chaos-last-outcome" class="outcome-banner" role="status">Ready. Inject any fault above or prompt the 5-agent OCTOPUS network below.</p>
+      </section>
+
+      <div class="split-grid">
+        <section id="receipts" class="panel" aria-labelledby="receipts-heading">
+          <div class="panel-head">
+            <h2 id="receipts-heading">3. SHA-256 Proof-of-Behavior Ledger</h2>
+            <div class="action-row">
+              <button id="btn-verify-chain" type="button" class="btn-secondary">Verify Chain</button>
+              <button id="btn-export-jsonl" type="button" class="btn-secondary">Export .jsonl</button>
+            </div>
+          </div>
+          <ul id="receipt-list" class="receipt-list"></ul>
+          <h3>Organism Time-Travel Snapshots</h3>
+          <ul id="timeline-list" class="timeline-list"></ul>
+        </section>
+
+        <section id="peer-audit" class="panel" aria-labelledby="peer-heading">
+          <h2 id="peer-heading">4. Live Open Agentic Website Resilience Auditor</h2>
+          <p class="muted">Enter any public <code>https://</code> Open Agentic Website URL to fetch its CORS <code>agent-manifest.json</code> + network graph and run an 8-point homeostasis check.</p>
+          <form id="peer-probe-form" class="peer-form">
+            <label for="peer-url-input" class="visually-hidden">Public HTTPS Agentic Website URL</label>
+            <input id="peer-url-input" type="url" required value="https://worldwideagenticweb.org/" placeholder="https://example.github.io/agent-site/">
+            <button type="submit" class="btn-primary">Probe Peer Resilience</button>
+          </form>
+          <pre id="peer-audit-output" class="code-box">No peer probed yet. Try https://worldwideagenticweb.org/ or your own agentic website.</pre>
+
+          <h3>Community Drop-In Library (<code>octo-homeostasis.js</code>)</h3>
+          <pre class="code-box">import { OctoOrganism, VbaaFirewall } from "./octo-homeostasis.js";
+const octo = new OctoOrganism();
+await octo.init(); // WebCrypto SHA-256 agent-receipts/1 + fail-closed HALT</pre>
+        </section>
+      </div>
+
+      <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">5. OCTOPUS 5-Agent Network Console (BYOK · Browser Runtime)</h2>
+        <p class="muted">
+          Five specialist agents (<code>octopus_frontman</code>, <code>chaos_director</code>, <code>homeostasis_auditor</code>,
+          <code>receipt_verifier</code>, <code>peer_resilience_prober</code>) run directly in your browser using the model router &amp; key
+          you configure below. Your API key is sent only to your chosen model router; irreversible HALT &amp; Grant Reset actions always ask your confirmation.
+        </p>
+        <p id="assistant-status" class="status-line" role="status">Connecting the OCTOPUS 5-agent runtime…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings (Otari / OpenRouter / OpenAI BYOK)</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      OCTOPUS Chaos Lab · MIT Open-Source Community Contribution · Open Agentic Web MVP Profile 0.3 ·
+      Public artifacts: <a href="agent-manifest.json">agent-manifest.json</a> ·
+      <a href="octopus_chaos_lab.network.json">octopus_chaos_lab.network.json</a> ·
+      <a href="octo-homeostasis.js">octo-homeostasis.js</a>
+    </footer>
+  </body>
+</html>

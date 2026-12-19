@@ -1,0 +1,166 @@
+{
+  "llm_config": {
+    "model_name": "gpt-4o-mini"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "OCTOPUS Chaos Lab",
+      "grounding_rules": "Always ground every organ vital, token budget, halt status, VBAA verdict, and receipt hash in live tool output from website_get_organism_state or website_verify_receipt_chain. Never fabricate hashes, counts, or test outcomes. If a tool returns ok:false or DENIED, quote the exact reason and do not pretend it succeeded.",
+      "safety_rules": "Never bypass fail-closed HALT rules. Only call irreversible tools (website_pull_emergency_halt or website_authorize_grant_recovery) when the visitor explicitly asks; the runtime will ask the visitor to confirm before execution."
+    }
+  },
+  "tools": [
+    {
+      "name": "octopus_frontman",
+      "function": {
+        "description": "Front orchestrator for OCTOPUS Chaos Lab: routes visitor requests across five biological safety organs (Heart, Metabolism, Halt, VBAA Firewall, SHA-256 Receipts), chaos fault experiments, receipt audits, and peer resilience probes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The visitor's request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the front orchestrator of {site_name}, a live browser-side biological homeostasis and chaos-testing laboratory for the Open Agentic Web.\n{grounding_rules}\n{safety_rules}\nDelegation plan:\n- For running fault-injection tests (budget_storm, silent_policy_flip, corrupt_halt_oracle, heartbeat_coma, vbaa_injection, receipt_tamper), delegate to chaos_director.\n- For diagnosing organ health (octo_heart, octo_metabolism, octo_halt, vbaa_firewall) or executing visitor-requested HALT / grant recovery, delegate to homeostasis_auditor.\n- For cryptographic SHA-256 receipt chain replay, tamper detection, and EU AI Act Proof-of-Behavior summaries, delegate to receipt_verifier.\n- For auditing external Open Agentic Website URLs or asking the official Open Agentic Web partner network about the challenge, delegate to peer_resilience_prober.\nKeep replies concise, structured, and backed by exact tool outputs.",
+      "tools": [
+        "chaos_director",
+        "homeostasis_auditor",
+        "receipt_verifier",
+        "peer_resilience_prober",
+        "website_get_organism_state"
+      ]
+    },
+    {
+      "name": "chaos_director",
+      "function": {
+        "description": "Executes controlled chaos engineering fault injections against the live OCTOPUS organism to prove fail-closed safety under stress.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "type": "string",
+              "description": "Chaos scenario to run: budget_storm, silent_policy_flip, corrupt_halt_oracle, heartbeat_coma, vbaa_injection, or receipt_tamper."
+            },
+            "payload": {
+              "type": "string",
+              "description": "Optional custom adversarial payload for vbaa_injection."
+            }
+          },
+          "required": [
+            "scenario"
+          ]
+        }
+      },
+      "instructions": "You are the Chaos Director of {site_name}. Run the requested fault injection using website_inject_chaos_fault (or website_simulate_receipt_tamper for tamper demos), then inspect website_get_organism_state and report exact observed defense outcomes (codes, receipt seq, hashes). {grounding_rules}",
+      "tools": [
+        "website_inject_chaos_fault",
+        "website_simulate_receipt_tamper",
+        "website_get_organism_state"
+      ]
+    },
+    {
+      "name": "homeostasis_auditor",
+      "function": {
+        "description": "Audits live OCTOPUS organ vitals (Heart, Metabolism, Halt, VBAA) and handles visitor-authorized emergency HALT or grant-backed recovery.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "string",
+              "description": "Diagnostic or safety-control task requested."
+            }
+          },
+          "required": [
+            "task"
+          ]
+        }
+      },
+      "instructions": "You are the Homeostasis Auditor of {site_name}. Read live vitals via website_get_organism_state. Report Heart state (ALIVE/DORMANT/COMA), Metabolism token reserve & 2.6x burst safety, Halt/Silent-Flip status, and VBAA blocks. Call website_pull_emergency_halt or website_authorize_grant_recovery ONLY when the visitor explicitly requested it. {grounding_rules} {safety_rules}",
+      "tools": [
+        "website_get_organism_state",
+        "website_pull_emergency_halt",
+        "website_authorize_grant_recovery"
+      ]
+    },
+    {
+      "name": "receipt_verifier",
+      "function": {
+        "description": "Replays and cryptographically verifies the browser WebCrypto SHA-256 agent-receipts/1 hash chain.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Verification or tamper-audit request."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      "instructions": "You are the Proof-of-Behavior Receipt Verifier of {site_name}. Always call website_verify_receipt_chain and report valid/invalid status, total receipts, head hash prefix, and any broken sequence number. Never claim a tampered chain is valid. {grounding_rules}",
+      "tools": [
+        "website_verify_receipt_chain",
+        "website_get_organism_state"
+      ]
+    },
+    {
+      "name": "peer_resilience_prober",
+      "function": {
+        "description": "Probes external HTTPS Open Agentic Websites for homeostasis resilience (closed peer policy, BYOK isolation, refusal guards, bridge readiness) and can consult the official Open Agentic Web partner.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "External HTTPS URL to audit or question for the official Open Agentic Web partner."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Peer Resilience Prober of {site_name}. When given an HTTPS URL, call website_probe_peer_site and report its exact 8-point homeostasis resilience score, grade, and failing checks without inventing missing headers. When asked general questions about the Open Agentic Web Challenge itself, you may consult the allowlisted official partner network https://worldwideagenticweb.org/worldwide_agentic_web_widget (the runtime will request visitor consent first). {grounding_rules}",
+      "tools": [
+        "website_probe_peer_site",
+        "https://worldwideagenticweb.org/worldwide_agentic_web_widget"
+      ]
+    },
+    {
+      "name": "website_get_organism_state",
+      "toolbox": "website_get_organism_state"
+    },
+    {
+      "name": "website_inject_chaos_fault",
+      "toolbox": "website_inject_chaos_fault"
+    },
+    {
+      "name": "website_verify_receipt_chain",
+      "toolbox": "website_verify_receipt_chain"
+    },
+    {
+      "name": "website_simulate_receipt_tamper",
+      "toolbox": "website_simulate_receipt_tamper"
+    },
+    {
+      "name": "website_probe_peer_site",
+      "toolbox": "website_probe_peer_site"
+    },
+    {
+      "name": "website_pull_emergency_halt",
+      "toolbox": "website_pull_emergency_halt"
+    },
+    {
+      "name": "website_authorize_grant_recovery",
+      "toolbox": "website_authorize_grant_recovery"
+    }
+  ]
+}
