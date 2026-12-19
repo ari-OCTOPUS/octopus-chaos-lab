@@ -1,4 +1,9 @@
 {
+  "networks": [
+    {
+      "name": "octopus_chaos_lab"
+    }
+  ],
   "actions": {
     "version": 1,
     "module": "./bridge-actions.js",
