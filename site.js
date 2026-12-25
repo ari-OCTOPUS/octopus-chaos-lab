@@ -1,6 +1,6 @@
 /**
  * site.js — Mounts the Open Agentic Web runtime inside #agent-app with custom
- * visitor confirmation dialogs for irreversible HALT & Grant Recovery actions (P4)
+ * visitor confirmation dialogs for the irreversible HALT, Grant Recovery and peer probe actions (P4)
  * and partner consent card focus handling (P5).
  */
 import { ChatFollow } from "./chat-follow.js";
@@ -9,21 +9,29 @@ export class AssistantMount {
   static GREETING =
     "Welcome to OCTOPUS Chaos Lab. Ask me to inspect live organ vitals, run any of 6 chaos fault tests (budget_storm, silent_policy_flip, corrupt_halt_oracle, heartbeat_coma, vbaa_injection, receipt_tamper), verify the WebCrypto SHA-256 receipt chain, probe any public Open Agentic Website URL, or pull the emergency HALT switch.";
 
+  /** What each irreversible action asks the visitor, given the arguments that the assistant chose. */
   static DIALOGS = {
-    pull_emergency_halt: {
+    pull_emergency_halt: () => ({
       title: "Pull the Emergency HALT Kill-Switch?",
       sentence:
-        "This latches the fail-closed OCTOPUS HALT organ and records an immutable SHA-256 receipt. Autonomous actions will refuse until you authorize grant recovery.",
+        "This latches the fail-closed OCTOPUS HALT organ and records a hash-chained receipt. Every fault, tamper test and probe is refused until you authorize a grant reset.",
       confirm: "Pull Emergency HALT",
       decline: "Keep Organism Running",
-    },
-    authorize_grant_recovery: {
+    }),
+    authorize_grant_recovery: () => ({
       title: "Authorize Grant Recovery & Reset Epoch?",
       sentence:
-        "This clears active faults and HALT latches, archives the current receipt tally, and boots a fresh organism epoch with a new genesis chain.",
+        "This clears active faults and HALT, then starts a fresh organism with a new receipt chain. The current receipts are dropped and only their count is kept, so export them first if you need them.",
       confirm: "Authorize Grant Reset",
       decline: "Keep Current State",
-    },
+    }),
+    probe_peer_site: ({ url }) => ({
+      title: `Contact ${URL.canParse(url) ? new URL(url).host : "another website"}?`,
+      sentence:
+        "Your browser will ask this website for its public agent files. The website sees your IP address, as with any page you open. No key, cookie or chat text is sent.",
+      confirm: "Contact This Website",
+      decline: "Don't Contact It",
+    }),
   };
 
   static async start() {
@@ -74,7 +82,7 @@ export class AssistantMount {
   static async review(items) {
     const pageOrigin = new URL(document.URL).origin;
     if (items.length === 1 && items[0].origin === pageOrigin && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
-      const cfg = AssistantMount.DIALOGS[items[0].action];
+      const cfg = AssistantMount.DIALOGS[items[0].action](items[0].arguments || {});
       const confirmed = await AssistantMount.openDialog(cfg, items[0]);
       AssistantMount.keepFocusInChat();
       return confirmed;

@@ -1,5 +1,8 @@
 /**
- * bridge/bridge-actions.js — Public read-only homeostasis checks shared with any peer Open Agentic Website.
+ * bridge/bridge-actions.js — Homeostasis checks shared with any peer Open Agentic Website.
+ *
+ * Each call loads this module in its own frame or window, so it sees a lab that has just started,
+ * not the one that a visitor has open in another tab.
  */
 import { App } from "../script.js";
 
@@ -7,7 +10,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "get_organism_state",
-      description: "Read-only snapshot of OCTOPUS Chaos Lab's five biological homeostasis organs and SHA-256 receipt ledger.",
+      description: "Start a fresh OCTOPUS Chaos Lab and read the state of its five homeostasis organs and SHA-256 receipt ledger. It isn't the lab that a visitor has open.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],
@@ -16,7 +19,7 @@ class BridgeActions {
     });
     actions.register({
       name: "verify_receipt_chain",
-      description: "Read-only verification of the OCTOPUS agent-receipts/1 WebCrypto SHA-256 receipt hash chain.",
+      description: "Start a fresh OCTOPUS Chaos Lab and verify its agent-receipts/1 WebCrypto SHA-256 receipt hash chain. It isn't the lab that a visitor has open.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],
@@ -25,8 +28,8 @@ class BridgeActions {
     });
     actions.register({
       name: "probe_peer_site",
-      description: "Read-only 8-point Open Agentic Web homeostasis resilience audit of any public https:// agentic site.",
-      effect: "read",
+      description: "Contact another public https:// agentic website from the visitor's browser, read its public agent files and score them on 8 resilience checks. The visitor confirms each contact in this site's own window.",
+      effect: "irreversible",
       availability: "bridge",
       callerOrigins: ["*"],
       inputSchema: {
