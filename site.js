@@ -1,9 +1,12 @@
 /**
  * site.js — Mounts the Open Agentic Web runtime inside #agent-app with custom
- * visitor confirmation dialogs for the irreversible HALT, Grant Recovery and peer probe actions (P4)
- * and partner consent card focus handling (P5).
+ * visitor confirmation dialogs for the irreversible HALT, Grant Recovery and peer probe actions (P4),
+ * the lab's gate in front of every partner site, and partner consent card focus handling (P5).
  */
 import { ChatFollow } from "./chat-follow.js";
+import { lab } from "./lab/controller.js";
+import { describeReason } from "./lab/describe.js";
+import { findManifest } from "./lab/peer-probe.js";
 
 export class AssistantMount {
   static GREETING =
@@ -14,21 +17,21 @@ export class AssistantMount {
     pull_emergency_halt: () => ({
       title: "Pull the Emergency HALT Kill-Switch?",
       sentence:
-        "This latches the fail-closed OCTOPUS HALT organ and records a hash-chained receipt. Every fault, tamper test and probe is refused until you authorize a grant reset.",
+        "This latches the fail-closed OCTOPUS HALT organ and records a hash-chained receipt. This page then refuses every fault, tamper test, probe and partner call until you authorize a grant reset or reload it.",
       confirm: "Pull Emergency HALT",
       decline: "Keep Organism Running",
     }),
     authorize_grant_recovery: () => ({
       title: "Authorize Grant Recovery & Reset Epoch?",
       sentence:
-        "This clears active faults and HALT, then starts a fresh organism with a new receipt chain. The current receipts are dropped and only their count is kept, so export them first if you need them.",
+        "This clears HALT and active faults, restarts the heart and the token budget, and starts a new receipt chain. The current receipts are dropped and only their count is kept, so export them first if you need them.",
       confirm: "Authorize Grant Reset",
       decline: "Keep Current State",
     }),
     probe_peer_site: ({ url }) => ({
-      title: `Contact ${URL.canParse(url) ? new URL(url).host : "another website"}?`,
+      title: `Contact ${findManifest(url).url?.host ?? "another website"}?`,
       sentence:
-        "Your browser will ask this website for its public agent files. The website sees your IP address, as with any page you open. No key, cookie or chat text is sent.",
+        "Your browser will ask this website for its public agent files. The website gets the address below and sees your IP address, as with any page you open. No key or cookie is sent.",
       confirm: "Contact This Website",
       decline: "Don't Contact It",
     }),
@@ -43,11 +46,7 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
-      AssistantMount.engine = booted.engine;
-      AssistantMount.defaultReview = booted.engine.onActionConfirm;
-      booted.engine.onActionConfirm = AssistantMount.review;
-      AssistantMount.defaultConsent = booted.engine.onConsent;
-      booted.engine.onConsent = AssistantMount.consent;
+      AssistantMount.connect(booted.engine);
       ChatFollow.start(document.querySelector("#agent-app"));
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (status) {
@@ -68,6 +67,22 @@ export class AssistantMount {
     }
   }
 
+  /** Puts this page's dialogs, and the lab's gate, between the agents and what they may do. */
+  static connect(engine) {
+    AssistantMount.engine = engine;
+    AssistantMount.defaultReview = engine.onActionConfirm;
+    engine.onActionConfirm = AssistantMount.review;
+    AssistantMount.defaultConsent = engine.onConsent;
+    engine.onConsent = AssistantMount.consent;
+    // The engine calls requestConsent before each contact, and onConsent only until "Always allow".
+    const requestConsent = engine.requestConsent.bind(engine);
+    engine.requestConsent = async (info, composition) => {
+      const answer = await lab.admitPartner(info.peerOrigin, () => requestConsent(info, composition));
+      if (!answer.ok) throw new Error(describeReason(answer));
+      return answer.decision;
+    };
+  }
+
   static needsKey(engine) {
     return !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
   }
@@ -82,6 +97,8 @@ export class AssistantMount {
   static async review(items) {
     const pageOrigin = new URL(document.URL).origin;
     if (items.length === 1 && items[0].origin === pageOrigin && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
+      const refusal = items[0].action === "probe_peer_site" ? await lab.refuseIfLocked("PROBE_PEER_SITE") : null;
+      if (refusal) throw new Error(describeReason(refusal));
       const cfg = AssistantMount.DIALOGS[items[0].action](items[0].arguments || {});
       const confirmed = await AssistantMount.openDialog(cfg, items[0]);
       AssistantMount.keepFocusInChat();

@@ -35,7 +35,7 @@
           (<a href="https://www.kiteworks.com/resources/resource-center/reports/2026-data-security-and-compliance-risk-forecast-report/">Kiteworks 2026 survey of 225 security, IT, compliance and risk leaders</a>).
           <strong>OCTOPUS Chaos Lab</strong> brings five biological safety organs — <code>octo_heart</code>, <code>octo_metabolism</code>,
           <code>octo_halt</code>, <code>vbaa_firewall</code>, and <code>agent-receipts/1</code> — straight into your browser.
-          Inject a fault, watch the lab fail closed, audit another Open Agentic Website, or drop
+          Inject a fault, watch the organs catch it, audit another Open Agentic Website, or drop
           <code>octo-homeostasis.js</code> (MIT, zero deps) into your own agentic site.
         </p>
       </section>
@@ -91,7 +91,7 @@
               <h3>agent_receipts (WebCrypto SHA-256)</h3>
               <span id="organ-chain-state" class="badge" data-status="alive">VERIFIED</span>
             </div>
-            <p class="organ-desc">Every action ends in a hash-chained receipt (<code>EXECUTED</code> / <code>DENIED</code> / <code>FAILED</code>), so an edit to an earlier one shows.</p>
+            <p class="organ-desc">Every fault, probe, HALT and reset ends in a hash-chained receipt (<code>EXECUTED</code> / <code>DENIED</code> / <code>FAILED</code>), so an edit to an earlier one shows.</p>
             <p id="organ-chain-meta" class="organ-meta">Initializing…</p>
           </article>
         </div>
@@ -100,7 +100,7 @@
       <section id="chaos" class="panel" aria-labelledby="chaos-heading">
         <div class="panel-head">
           <h2 id="chaos-heading">2. Interactive Chaos Fault Injector (6 Red-Team Scenarios)</h2>
-          <p class="muted">Click any fault or ask the 5-agent assistant below to run it via grounded tools. CHAOS-2, 3 and 4 lock the lab: every later fault or probe is refused until you authorize a grant reset.</p>
+          <p class="muted">Click any fault or ask the 5-agent assistant below to run it via grounded tools. CHAOS-2, 3 and 4 lock the lab: every later fault, probe and partner call is refused until you authorize a grant reset or reload the page.</p>
         </div>
         <div class="chaos-grid">
           <button type="button" class="chaos-btn" data-chaos="budget_storm">
@@ -147,7 +147,7 @@
 
         <section id="peer-audit" class="panel" aria-labelledby="peer-heading">
           <h2 id="peer-heading">4. Live Open Agentic Website Resilience Auditor</h2>
-          <p class="muted">Enter a public <code>https://</code> Open Agentic Website URL to fetch its CORS <code>agent-manifest.json</code> + network graph and run an 8-point homeostasis check. Your browser contacts that website, which sees your IP address; no key, cookie or chat text is sent.</p>
+          <p class="muted">Enter a public <code>https://</code> Open Agentic Website URL to fetch its CORS <code>agent-manifest.json</code> + network graph and run an 8-point homeostasis check. Your browser contacts that website, which gets the address you enter and sees your IP address. No key or cookie is sent.</p>
           <form id="peer-probe-form" class="peer-form">
             <label for="peer-url-input" class="visually-hidden">Public HTTPS Agentic Website URL</label>
             <input id="peer-url-input" type="url" required value="https://worldwideagenticweb.org/" placeholder="https://example.github.io/agent-site/">
@@ -163,8 +163,10 @@ const octo = new OctoOrganism();
 const gate = new ActionGate(octo);
 await gate.inTurn(() =&gt; octo.init());
 
-// Refused with a DENIED receipt while the lab is locked
-await gate.guard("SEND_ORDER", () =&gt; sendOrder());</pre>
+// Refused with a DENIED receipt after HALT, or while the heart is stalled
+await gate.guard("CLEAR_CART", () =&gt; clearCart());
+
+// For a request, use gate.guardWait(): gate.halt("WHY") stops it while it waits</pre>
         </section>
       </div>
 

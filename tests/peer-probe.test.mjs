@@ -69,6 +69,15 @@ test("A probe reads the manifest and the network file and scores eight checks", 
   assert.equal(result.checks.length, 8);
 });
 
+test("A probe also works in a browser that has no URL.canParse, such as Safari 16", async (t) => {
+  serve(t, { [MANIFEST_URL]: GOOD_MANIFEST, "https://peer.example/agents/peer.network.json": GOOD_NETWORK });
+  const { canParse } = URL;
+  delete URL.canParse;
+  t.after(() => { URL.canParse = canParse; });
+
+  assert.equal((await new ChaosLab().probePeerSite(PEER)).grade, "RESILIENT");
+});
+
 test("A probe sends no cookie or page address and follows no redirect", async (t) => {
   const peer = serve(t, { [MANIFEST_URL]: GOOD_MANIFEST, "https://peer.example/agents/peer.network.json": GOOD_NETWORK });
   await new ChaosLab().probePeerSite(PEER);

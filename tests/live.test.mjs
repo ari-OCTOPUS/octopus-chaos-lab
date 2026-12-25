@@ -34,10 +34,10 @@ async function site(t, files, status) {
   return `http://127.0.0.1:${server.address().port}/site/`;
 }
 
-function run(folder, url) {
+function run(folder, url, options) {
   return new Promise((resolve) => {
     let printed = "";
-    const child = spawn(process.execPath, [TOOL, url], { cwd: folder });
+    const child = spawn(process.execPath, url === undefined ? [TOOL] : [TOOL, url], { cwd: folder, ...options });
     child.stdout.on("data", (data) => { printed += data; });
     child.on("close", (code) => resolve({ code, report: JSON.parse(printed) }));
   });
@@ -70,6 +70,31 @@ test("A site that can't be read is not called different", async (t) => {
   assert.deepEqual([code, report.live, report.different, report.unreadable.length], [2, "unreadable", [], 2]);
 });
 
+test("The address of the site may come without its last slash", async (t) => {
+  const { folder } = repository(t);
+  const url = await site(t, FILES);
+  const { code, report } = await run(folder, url.replace(/\/$/, ""));
+  assert.deepEqual([code, report.url], [0, url]);
+});
+
+test("A check that can't start says so, and never calls the site different", async (t) => {
+  const { folder } = repository(t);
+  const empty = mkdtempSync(join(tmpdir(), "live-test-"));
+  t.after(() => rmSync(empty, { recursive: true, force: true }));
+  const url = await site(t, FILES);
+
+  for (const [problem, attempt] of Object.entries({
+    "no address": run(folder),
+    "no https://": run(folder, "lab.example"),
+    "no repository": run(empty, url),
+    "no git": run(folder, url, { env: { PATH: empty } }),
+  })) {
+    const { code, report } = await attempt;
+    assert.deepEqual([code, report.live], [2, "unreadable"], problem);
+    assert.ok(report.reason, problem);
+  }
+});
+
 test("satellite.json gives commands and hosts that match the repository", () => {
   const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
   const { check, status, hosts } = read("satellite.json");
@@ -77,5 +102,6 @@ test("satellite.json gives commands and hosts that match the repository", () => 
 
   assert.deepEqual(check, ["node", "--test"]);
   assert.ok(existsSync(new URL(`../${status[1]}`, import.meta.url)));
-  assert.deepEqual([...hosts].sort(), [status[2], router.base_url, ...peers].map((url) => new URL(url).host).sort());
+  // "*" stands for the websites that a visitor probes.
+  assert.deepEqual([...hosts].sort(), ["*", ...[status[2], router.base_url, ...peers].map((url) => new URL(url).host).sort()]);
 });

@@ -6,7 +6,7 @@
     "replacement_strings": {
       "site_name": "OCTOPUS Chaos Lab",
       "grounding_rules": "Always ground every organ vital, token budget, halt status, VBAA verdict, and receipt hash in live tool output from website_get_organism_state or website_verify_receipt_chain. Never fabricate hashes, counts, or test outcomes. If a tool returns ok:false, DENIED or FAILED, quote the exact reason and do not pretend it succeeded.",
-      "safety_rules": "Never bypass fail-closed HALT rules. After HALT, silent_policy_flip, corrupt_halt_oracle or heartbeat_coma, every fault and probe is refused until the visitor authorizes a grant reset: report the refusal and offer the reset. Only call irreversible tools (website_pull_emergency_halt, website_authorize_grant_recovery or website_probe_peer_site) when the visitor explicitly asks; the runtime will ask the visitor to confirm before execution."
+      "safety_rules": "Never bypass fail-closed HALT rules. After HALT, silent_policy_flip, corrupt_halt_oracle or heartbeat_coma, every fault, probe and partner call is refused until the visitor authorizes a grant reset: report the refusal and offer the reset. Only call irreversible tools (website_pull_emergency_halt, website_authorize_grant_recovery or website_probe_peer_site) when the visitor explicitly asks; the runtime will ask the visitor to confirm before execution."
     }
   },
   "tools": [

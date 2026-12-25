@@ -6,7 +6,8 @@
  */
 import { auditAgenticManifest } from "../octo-homeostasis.js";
 
-// What the runtime sends for a public file. A redirect is a new destination, which the visitor hasn't agreed to.
+// Sends no cookie and not where the request comes from. A redirect is a new destination, which the visitor
+// hasn't agreed to.
 const REQUEST = { mode: "cors", credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer" };
 
 const LOCAL_NAME = /(^|\.)(localhost|local|internal|lan|home\.arpa)$/;
@@ -16,12 +17,8 @@ const NETWORK_FILE_CHECKS = new Set(["H5_MULTI_AGENT", "H6_REFUSAL_BOUNDARIES", 
 
 /** Returns `{ url }` of the site's manifest, or `{ reason }` when this page won't contact the address. */
 export function findManifest(address) {
-  let site;
-  try {
-    site = new URL(String(address).trim());
-  } catch {
-    return { reason: "That isn't a web address. Give the full https:// address of an Open Agentic Website." };
-  }
+  const site = parseUrl(String(address).trim());
+  if (!site) return { reason: "That isn't a web address. Give the full https:// address of an Open Agentic Website." };
   if (site.protocol !== "https:") return { reason: "Only https:// addresses can be probed." };
   if (site.username || site.password) return { reason: "An address that holds a user name or password can't be probed." };
   const host = site.hostname.replace(/\.$/, "");
@@ -44,9 +41,17 @@ export async function probePeer(manifestUrl, signal) {
 /** The first network's file, if it lies on the site that the visitor agreed to contact. */
 function findNetworkFile(manifest, manifestUrl) {
   const hocon = manifest?.networks?.[0]?.hocon;
-  if (typeof hocon !== "string" || !URL.canParse(hocon, manifestUrl)) return null;
-  const url = new URL(hocon, manifestUrl);
-  return url.origin === manifestUrl.origin ? url : null;
+  const url = typeof hocon === "string" ? parseUrl(hocon, manifestUrl) : null;
+  return url?.origin === manifestUrl.origin ? url : null;
+}
+
+/** Returns null for a text that isn't a URL. Safari 16 has neither URL.parse nor URL.canParse. */
+function parseUrl(text, base) {
+  try {
+    return new URL(text, base);
+  } catch {
+    return null;
+  }
 }
 
 /** Returns `{ content }`, or `{ reason }` in this file's own words. */

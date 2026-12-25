@@ -6,8 +6,8 @@
  * `octo_metabolism`, `octo_halt`, a VBAA-style firewall and hash-chained receipts
  * (Browser WebCrypto + Node.js 20+ compatible).
  *
- * The organs report, and the code that uses them has to ask before each side effect and
- * keep the heart beating. `lab/action-gate.js` does both.
+ * The organs only report. The code that uses them has to ask before each side effect and give
+ * the heart its beats: `lab/action-gate.js` does that for HALT and the heart.
  */
 
 export const RECEIPT_SCHEMA = "agent-receipts/1";

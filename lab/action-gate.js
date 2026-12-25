@@ -1,13 +1,15 @@
 /**
- * lab/action-gate.js: the one door in front of everything that changes the lab or contacts another site.
+ * lab/action-gate.js: the one door in front of every fault, probe and partner call.
  *
- * The organs decide. A halted, drifted, unreadable or stalled organism refuses the action, and the refusal
- * leaves a DENIED receipt. Tasks take turns, because two receipts written at once would claim the same
- * place in the hash chain.
+ * HALT and the heart decide. When HALT is on, when its sensor or policy can't be trusted, or when the heart has
+ * stalled, the gate refuses the action, and the refusal leaves a DENIED receipt. Tasks take turns, because two
+ * receipts written at once would claim the same place in the hash chain.
  */
 export class ActionGate {
-  constructor(organism) {
+  /** `nextStep` is a sentence for whoever is refused while the lab is locked: how it is unlocked. */
+  constructor(organism, { nextStep } = {}) {
     this.organism = organism;
+    this.nextStep = nextStep;
     this.lastTurn = Promise.resolve();
     this.waiting = new Set();
   }
@@ -21,7 +23,7 @@ export class ActionGate {
     if (heart.forcedStallMs === 0 && heart.consecutiveFailures === 0) heart.beat();
   }
 
-  /** What the organs allow right now. */
+  /** What HALT and the heart allow right now. */
   verdict() {
     const halt = this.organism.halt.check();
     if (!halt.allowed) return { allowed: false, code: halt.code, reason: halt.reason };
@@ -33,36 +35,51 @@ export class ActionGate {
     return { allowed: true, code: halt.code, reason: halt.reason };
   }
 
-  /** Runs one task after another. A task that fails doesn't hold up the next one. */
+  /**
+   * Runs one task after another. A task that fails doesn't hold up the next one, and a task that leaves the lab
+   * locked also stops the requests that are still waiting.
+   */
   inTurn(task) {
-    const turn = this.lastTurn.then(task);
+    const turn = this.lastTurn.then(async () => {
+      this.beat();
+      try {
+        return await task();
+      } finally {
+        const now = this.verdict();
+        if (!now.allowed) this.stopWaiting(now);
+      }
+    });
     this.lastTurn = turn.catch(() => {});
     return turn;
   }
 
-  /**
-   * Runs the task if the organs allow it, and otherwise refuses with a DENIED receipt. A task that locks the
-   * lab, such as a chaos test, also stops the requests that are still waiting.
-   */
+  /** Runs the task if HALT and the heart allow it, and otherwise refuses with a DENIED receipt. */
   guard(action, task) {
-    return this.inTurn(async () => {
-      const before = this.verdict();
-      if (!before.allowed) return this.refuse(action, "DENIED", before);
-      const result = await task();
-      const after = this.verdict();
-      if (!after.allowed) this.stopWaiting(after);
-      return result;
+    return this.inTurn(() => {
+      const now = this.verdict();
+      return now.allowed ? task() : this.refuse(action, "DENIED", now);
     });
   }
 
+  /** Latches HALT at once and stops what is still waiting. Only the receipt of the HALT waits for its turn. */
+  halt(reason) {
+    this.organism.halt.pull(reason);
+    this.stopWaiting(this.organism.halt.check());
+    return this.inTurn(() => this.organism.pullEmergencyHalt(reason));
+  }
+
   /**
-   * Guards an action that waits on the network. The wait happens outside the turn, so HALT never has to wait
-   * for a slow peer: it stops the request instead, through the signal that `wait` gets.
+   * Guards an action that waits for an answer, such as a request. The wait happens outside the turn, so HALT
+   * never has to wait for a slow site: it stops the request instead, through the signal that `wait` gets.
+   * `limitMs` stops it after that time.
    */
-  async guardWait(action, wait, finish) {
+  async guardWait(action, wait, finish, { limitMs } = {}) {
     const stop = new AbortController();
     const refusal = await this.guard(action, () => { this.waiting.add(stop); });
     if (refusal) return refusal;
+    const timer = limitMs && setTimeout(() => {
+      stop.abort({ code: "NO_ANSWER", reason: `No complete answer came within ${limitMs / 1000} seconds.` });
+    }, limitMs);
     let outcome;
     try {
       outcome = await wait(stop.signal);
@@ -70,19 +87,25 @@ export class ActionGate {
       // The error's own text can hold the peer's words, so it goes no further than here.
       stop.abort({ code: "REQUEST_FAILED", reason: "The request failed, so its answer was not used." });
     }
+    clearTimeout(timer);
     this.waiting.delete(stop);
-    return this.inTurn(() => (stop.signal.aborted ? this.refuse(action, "FAILED", stop.signal.reason) : finish(outcome)));
+    return this.inTurn(() => {
+      const now = this.verdict();
+      if (!now.allowed) stop.abort(now);
+      return stop.signal.aborted ? this.refuse(action, "FAILED", stop.signal.reason) : finish(outcome);
+    });
   }
 
-  /** Stops every request that is still waiting on the network. */
+  /** Stops everything that is still waiting for an answer. */
   stopWaiting({ code, reason }) {
     for (const stop of this.waiting) stop.abort({ code, reason });
   }
 
+  /** Writes the receipt of a refusal. Call it only from a task that has its turn. */
   async refuse(action, status, { code, reason }) {
     const receipt = await this.organism.receipts.append({ actor: "action_gate", action, status, detail: { code, reason } });
     const refusal = { ok: false, status, code, reason, receiptSeq: receipt.seq };
-    if (!this.verdict().allowed) refusal.nextStep = "The lab is locked. Only the visitor can unlock it, with Authorize Grant Reset.";
+    if (this.nextStep && !this.verdict().allowed) refusal.nextStep = this.nextStep;
     return refusal;
   }
 }

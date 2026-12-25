@@ -40,7 +40,7 @@
     "network": "octopus_chaos_lab",
     "front_man": "octopus_frontman",
     "available": false,
-    "reason": "Static browser-first bundle; peer sites invoke homeostasis checks via the CORS action bridge."
+    "reason": "Static browser-first bundle; peer sites invoke homeostasis checks via the action bridge."
   },
   "theme": {
     "primary": "#00d4aa"

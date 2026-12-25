@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { ChaosLab } from "../lab/controller.js";
 import { auditAgenticManifest, OctoOrganism } from "../octo-homeostasis.js";
 import { registerActions as registerSiteActions } from "../site-actions.js";
 import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
@@ -32,6 +33,9 @@ const UNSUPPORTED = [
   [/time-travel/i, "a snapshot can't be restored"],
   [/EU AI Act/i, "no agent or tool writes such a summary"],
   [/always ask your confirmation/i, "the buttons on the page act at once"],
+  [/chat text/i, "an agent writes the address of a probe, and it has read the chat"],
+  [/every action/i, "reading the lab leaves no receipt"],
+  [/CORS action bridge/i, "the bridge passes messages between windows"],
 ];
 for (const path of PUBLIC_TEXTS) {
   test(`${path} makes no claim that was found unsupported`, () => {
@@ -53,18 +57,40 @@ const EXAMPLES = {
   "index.html": read("index.html").match(/<pre class="code-box">(import .*?)<\/pre>/s)[1].replaceAll("=&gt;", "=>"),
 };
 for (const [path, example] of Object.entries(EXAMPLES)) {
-  test(`The example in ${path} runs, and a HALT stops its order`, async () => {
+  test(`The example in ${path} runs, and a HALT stops its action`, async () => {
     const root = new URL("../", import.meta.url).href;
-    const code = `let orders = 0; const sendOrder = () => { orders += 1; return { ok: true }; };
+    const code = `let cleared = 0; const clearCart = () => { cleared += 1; };
       ${example.replaceAll('"./', `"${root}`)}
       octo.halt.pull("TEST_STOP");
-      const refused = await gate.guard("SEND_ORDER", sendOrder);
-      export { orders, refused };`;
-    const { orders, refused } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
-    assert.equal(orders, 1);
+      const refused = await gate.guard("CLEAR_CART", clearCart);
+      export { cleared, refused };`;
+    const { cleared, refused } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+    assert.equal(cleared, 1);
     assert.equal(refused.status, "DENIED");
+    assert.equal("nextStep" in refused, false);
   });
 }
+
+test("Every fault, probe, HALT and reset ends in a receipt, as the page says", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("{}"));
+  const page = read("index.html");
+  assert.match(page, /Every fault, probe, HALT and reset ends in a hash-chained receipt/);
+  const lab = new ChaosLab();
+  const newest = () => lab.organism.receipts.entries.at(-1);
+
+  for (const action of [
+    ...[...page.matchAll(/data-chaos="(\w+)"/g)].map(([, fault]) => () => lab.injectChaos(fault)),
+    () => lab.simulateTamper(),
+    () => lab.probePeerSite("https://peer.example/"),
+    () => lab.probePeerSite("not an address"),
+    () => lab.pullEmergencyHalt("TEST_STOP"),
+  ]) {
+    const { receipt } = await lab.authorizeGrantRecovery("Start with an open lab");
+    assert.equal(newest(), receipt);
+    await action();
+    assert.notEqual(newest(), receipt, action);
+  }
+});
 
 function toolNames(register) {
   const names = [];

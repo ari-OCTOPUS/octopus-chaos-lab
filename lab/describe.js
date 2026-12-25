@@ -17,6 +17,7 @@ export function describeProbe(result) {
   return [summary, ...result.checks.map(({ id, label, passed }) => `  [${MARKS.get(passed)}] ${id}: ${label}`)].join("\n");
 }
 
-function describeReason({ reason, nextStep }) {
+/** Why something was refused, and how to go on. */
+export function describeReason({ reason, nextStep }) {
   return nextStep ? `${reason} · ${nextStep}` : reason;
 }

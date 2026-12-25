@@ -7,6 +7,7 @@ import { describeOutcome, describeProbe } from "./lab/describe.js";
 export class App {
   static mountUi() {
     if (typeof document === "undefined") return;
+    let shownAudit = null;
     const render = (state) => {
       // Heart organ
       const heartBadge = document.querySelector("#organ-heart-state");
@@ -80,9 +81,12 @@ export class App {
         }
       }
 
-      // Peer audit result
+      // Peer audit result. It is written once, because the box may hold a newer refusal by now.
       const peerOut = document.querySelector("#peer-audit-output");
-      if (peerOut && state.lastPeerAudit) peerOut.textContent = describeProbe(state.lastPeerAudit);
+      if (peerOut && state.lastPeerAudit !== shownAudit) {
+        shownAudit = state.lastPeerAudit;
+        peerOut.textContent = describeProbe(shownAudit);
+      }
     };
 
     lab.onUpdate(render);
@@ -103,7 +107,7 @@ export class App {
       haltBtn.addEventListener("click", async () => {
         const res = await lab.pullEmergencyHalt("MANUAL_RED_SWITCH_PULL");
         const statusEl = document.querySelector("#chaos-last-outcome");
-        if (statusEl) statusEl.textContent = `[HALT_PULLED] Receipt #${res.receipt.seq} latched. Every fault, tamper test and probe is now refused until you authorize a grant reset.`;
+        if (statusEl) statusEl.textContent = `[HALT_PULLED] Receipt #${res.receipt.seq} latched. This page now refuses every fault, tamper test, probe and partner call until you authorize a grant reset or reload it.`;
       });
     }
 
@@ -112,7 +116,7 @@ export class App {
       resetBtn.addEventListener("click", async () => {
         const res = await lab.authorizeGrantRecovery("Operator verified flat state via UI grant button");
         const statusEl = document.querySelector("#chaos-last-outcome");
-        if (statusEl) statusEl.textContent = `[GRANT_RECOVERY] Fresh organism epoch booted (Receipt #${res.receipt.seq}).`;
+        if (statusEl) statusEl.textContent = `[GRANT_RECOVERY] HALT and faults cleared. A new receipt chain starts with Receipt #${res.receipt.seq}.`;
       });
     }
 

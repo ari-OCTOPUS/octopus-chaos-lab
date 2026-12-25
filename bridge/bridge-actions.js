@@ -1,8 +1,8 @@
 /**
  * bridge/bridge-actions.js — Homeostasis checks shared with any peer Open Agentic Website.
  *
- * Each call loads this module in its own frame or window, so it sees a lab that has just started,
- * not the one that a visitor has open in another tab.
+ * The caller loads this module in a frame or window of its own, so it gets a lab of its own, not the one
+ * that a visitor has open in another tab.
  */
 import { lab } from "../lab/controller.js";
 
@@ -10,7 +10,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "get_organism_state",
-      description: "Start a fresh OCTOPUS Chaos Lab and read the state of its five homeostasis organs and SHA-256 receipt ledger. It isn't the lab that a visitor has open.",
+      description: "Read the state of the five homeostasis organs and the SHA-256 receipt ledger in an OCTOPUS Chaos Lab that starts for this caller. It isn't the lab that a visitor has open.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],
@@ -19,7 +19,7 @@ class BridgeActions {
     });
     actions.register({
       name: "verify_receipt_chain",
-      description: "Start a fresh OCTOPUS Chaos Lab and verify its agent-receipts/1 WebCrypto SHA-256 receipt hash chain. It isn't the lab that a visitor has open.",
+      description: "Verify the agent-receipts/1 WebCrypto SHA-256 receipt hash chain of an OCTOPUS Chaos Lab that starts for this caller. It isn't the lab that a visitor has open.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],

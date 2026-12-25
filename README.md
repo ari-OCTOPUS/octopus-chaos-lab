@@ -16,7 +16,7 @@
 | `vbaa_firewall` | 3-stage check (`ArtifactAdmission → ArgumentProvenanceGuard → ExecutorHandleFirewall`) of a simulated hostile message |
 | `agent_receipts` | WebCrypto **SHA-256 hash-chained receipts** (`agent-receipts/1`), so an edit to an earlier receipt shows |
 
-One gate stands in front of every fault, tamper test and probe. After HALT, or while a fault has the lab locked, the gate refuses, writes a `DENIED` receipt and says why. A probe that is already under way is stopped.
+One gate stands in front of every fault, tamper test, probe and partner call. After HALT, or while a fault has the lab locked, the gate refuses, writes a `DENIED` receipt and says why. HALT also stops a probe that is already under way.
 
 ## 5-Agent Open Agentic Web Network (`octopus_chaos_lab.network.json`)
 
@@ -28,7 +28,7 @@ One gate stands in front of every fault, tamper test and probe. After HALT, or w
 
 ## Reusable Community Contribution
 
-`octo-homeostasis.js` holds the organs, and `lab/action-gate.js` makes them count: it asks them before each side effect and keeps the heart beating. Both are MIT-licensed ES modules with no dependencies.
+`octo-homeostasis.js` holds the organs. `lab/action-gate.js` asks two of them, HALT and the heart, before each side effect, and renews the heart's lease each time it asks. Both are MIT-licensed ES modules with no dependencies.
 
 ```js
 import { OctoOrganism } from "./octo-homeostasis.js";
@@ -38,12 +38,16 @@ const octo = new OctoOrganism();
 const gate = new ActionGate(octo);
 await gate.inTurn(() => octo.init());
 
-// Refused with a DENIED receipt while the lab is locked
-await gate.guard("SEND_ORDER", () => sendOrder());
+// Refused with a DENIED receipt after HALT, or while the heart is stalled
+await gate.guard("CLEAR_CART", () => clearCart());
+
+// For a request, use gate.guardWait(): gate.halt("WHY") stops it while it waits
 ```
 
 ## What It Does Not Do
 
+- The lab lives in the page's memory. A reload, another tab and each bridge window start a lab of their own, so HALT holds only in the page where it was pulled.
+- HALT stops the lab's tools and the calls to partner sites. It doesn't stop the assistant's own model calls, or a partner call that the visitor already allowed.
 - `octo_metabolism` counts the simulated calls of `budget_storm`. It doesn't meter or stop the assistant's own model calls.
 - `vbaa_firewall` looks for a short list of patterns in the simulated message of `vbaa_injection`. It doesn't screen the chat.
 - The receipts live in the page's memory and nobody signs them. The chain exposes an edited receipt, but someone who can rewrite the whole chain can also recompute it. A grant reset starts a new chain, so export the old one first.
@@ -55,9 +59,9 @@ await gate.guard("SEND_ORDER", () => sendOrder());
 | File | Its one job |
 |---|---|
 | `octo-homeostasis.js` | The five organs, for any site |
-| `lab/action-gate.js` | Asks the organs before each side effect, for any site |
+| `lab/action-gate.js` | Asks HALT and the heart before each side effect, for any site |
 | `lab/peer-probe.js` | Reads and scores another website, and passes none of its text on |
-| `lab/controller.js` | Joins the three above into the one lab that everything here shares |
+| `lab/controller.js` | Joins the three above into the lab that the page's buttons and agents share |
 | `lab/describe.js`, `script.js` | The page: its words, and its buttons |
 | `site.js`, `site-actions.js`, `bridge/` | The agents: chat and dialogs, tools, and calls from other sites |
 | `runtime/` | The challenge's reference runtime, unchanged (`runtime.sha256`) |
@@ -67,9 +71,9 @@ await gate.guard("SEND_ORDER", () => sendOrder());
 
 ```bash
 node serve.mjs    # then open the address it prints
-node --test       # Node 20+
+node --test       # Node 20.11+ and git
 
-# Does the live site serve the commit that is checked out here? 0 = yes, 1 = no, 2 = couldn't read it
+# Does the live site serve the commit that is checked out here? 0 = yes, 1 = no, 2 = couldn't tell
 node tools/live.mjs https://ari-octopus.github.io/octopus-chaos-lab/
 ```
 

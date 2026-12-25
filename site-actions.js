@@ -35,7 +35,7 @@ class SiteActions {
   static injectChaosFaultAction() {
     return {
       name: "inject_chaos_fault",
-      description: "Run one of the six controlled chaos engineering experiments against the live browser organism to test fail-closed defenses: budget_storm, silent_policy_flip, corrupt_halt_oracle, heartbeat_coma, vbaa_injection, or receipt_tamper. silent_policy_flip, corrupt_halt_oracle and heartbeat_coma lock the lab: later faults and probes are refused until the visitor authorizes a grant reset.",
+      description: "Run one of the six controlled chaos engineering experiments against the live browser organism to test fail-closed defenses: budget_storm, silent_policy_flip, corrupt_halt_oracle, heartbeat_coma, vbaa_injection, or receipt_tamper. silent_policy_flip, corrupt_halt_oracle and heartbeat_coma lock the lab: later faults, probes and partner calls are refused until the visitor authorizes a grant reset.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -96,7 +96,7 @@ class SiteActions {
   static probePeerSiteAction() {
     return {
       name: "probe_peer_site",
-      description: "Contact another public https:// Open Agentic Website from the visitor's browser, read its agent-manifest.json and network JSON, and score them on 8 resilience checks (closed peer_policy, BYOK isolation, grounded tools, refusal boundaries, no leaked keys, bridge). The visitor confirms each contact first.",
+      description: "Contact another public https:// Open Agentic Website from the visitor's browser, read its agent-manifest.json and network JSON, and score them on 8 resilience checks (closed peer_policy, BYOK isolation, grounded tools, refusal boundaries, no API keys in the network JSON, bridge). The visitor confirms each contact first.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
@@ -118,7 +118,7 @@ class SiteActions {
   static pullEmergencyHaltAction() {
     return {
       name: "pull_emergency_halt",
-      description: "Irreversible operator kill-switch: latches the fail-closed HALT organ, so that every fault, tamper test and probe is refused until the visitor confirms a grant recovery. A probe that is under way is stopped. Reading state still works.",
+      description: "Irreversible operator kill-switch: latches the fail-closed HALT organ, so that this page refuses every fault, tamper test, probe and partner call until the visitor confirms a grant recovery or reloads the page. A probe that is under way is stopped. Reading state still works.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
@@ -140,7 +140,7 @@ class SiteActions {
   static authorizeGrantRecoveryAction() {
     return {
       name: "authorize_grant_recovery",
-      description: "Irreversible operator grant: clears a latched HALT or chaos-corrupted state, drops the current receipts and keeps only their count, and boots a clean organism epoch whose first receipt is the grant.",
+      description: "Irreversible operator grant: clears a latched HALT and chaos-corrupted state, restarts the heart and the token budget, drops the current receipts and keeps only their count, and starts a new receipt chain whose first receipt is the grant.",
       effect: "irreversible",
       inputSchema: {
         type: "object",

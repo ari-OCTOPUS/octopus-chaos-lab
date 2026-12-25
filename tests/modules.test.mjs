@@ -17,6 +17,11 @@ test("runtime/ is the contest's reference copy, byte for byte", () => {
   }
 });
 
+test("Every Node that satellite.json names reads the .js files as modules", () => {
+  // Without this, Node before 20.19 and 22.7 takes them for CommonJS and the tests can't load them.
+  assert.equal(JSON.parse(read("package.json")).type, "module");
+});
+
 test("The lab's modules work without a page", () => {
   for (const path of [...filesIn("lab/"), "octo-homeostasis.js"]) {
     assert.doesNotMatch(read(path), /\b(document|window|localStorage)\.\w/, path);
