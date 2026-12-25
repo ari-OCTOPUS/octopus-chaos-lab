@@ -1,0 +1,17 @@
+{
+  "satellite": 1,
+  "name": "octopus-chaos-lab",
+  "version": "1.0.0",
+  "summary": "A static website that injects faults into five safety organs in the browser and shows how they catch them.",
+  "kind": "static-site",
+  "start": null,
+  "stop_file_setting": null,
+  "check": ["node", "--test"],
+  "status": ["node", "tools/live.mjs", "https://ari-octopus.github.io/octopus-chaos-lab/"],
+  "needs": { "node": ">=20.11" },
+  "hosts": ["ari-octopus.github.io", "api.otari.ai", "worldwideagenticweb.org", "*"],
+  "settings": [],
+  "owner_only": [
+    { "action": "merge to main", "reason": "publishes the live site" }
+  ]
+}

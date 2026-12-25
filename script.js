@@ -1,170 +1,13 @@
 /**
- * script.js — OCTOPUS Chaos Lab interactive page controller & shared state for site-actions.js.
+ * script.js — Shows the lab on the page and connects its buttons.
  */
-import { OctoOrganism, auditAgenticManifest } from "./octo-homeostasis.js";
-
-const BLOCKED_HOST_RE = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0|\[::1\])/i;
-
-export class ChaosLabPage {
-  constructor() {
-    this.organism = new OctoOrganism();
-    this.bootPromise = this.organism.init();
-    this.listeners = new Set();
-  }
-
-  onUpdate(fn) {
-    this.listeners.add(fn);
-  }
-
-  async _notify() {
-    const state = await this.organism.getState();
-    for (const fn of this.listeners) {
-      try {
-        fn(state);
-      } catch (err) {
-        console.error("UI listener error", err);
-      }
-    }
-    return state;
-  }
-
-  async getState() {
-    await this.bootPromise;
-    return this.organism.getState();
-  }
-
-  async injectChaos(scenario, payload = "") {
-    await this.bootPromise;
-    const result = await this.organism.injectChaos(scenario, payload);
-    await this._notify();
-    return result;
-  }
-
-  async verifyReceiptChain() {
-    await this.bootPromise;
-    const verification = await this.organism.receipts.verify();
-    await this._notify();
-    return {
-      ok: true,
-      schema: "agent-receipts/1",
-      ...verification,
-      headHash: this.organism.receipts.headHash(),
-    };
-  }
-
-  async simulateTamper(seq = 1) {
-    await this.bootPromise;
-    const result = await this.organism.injectChaos("receipt_tamper");
-    await this._notify();
-    return result;
-  }
-
-  async pullEmergencyHalt(reason = "VISITOR_CONFIRMED_HALT") {
-    await this.bootPromise;
-    const result = await this.organism.pullEmergencyHalt(reason);
-    await this._notify();
-    return result;
-  }
-
-  async authorizeGrantRecovery(operatorNote = "Visitor authorized clean grant reset") {
-    await this.bootPromise;
-    const result = await this.organism.authorizeGrantRecovery(operatorNote);
-    await this._notify();
-    return result;
-  }
-
-  async probePeerSite(rawUrl) {
-    await this.bootPromise;
-    let parsed;
-    try {
-      parsed = new URL(String(rawUrl || "").trim());
-    } catch {
-      return { ok: false, reason: "Invalid URL format; provide a full https:// Open Agentic Website URL." };
-    }
-    if (parsed.protocol !== "https:") {
-      return { ok: false, reason: "Only public https:// URLs may be probed (SSRF & MVP 0.3 rule)." };
-    }
-    if (BLOCKED_HOST_RE.test(parsed.hostname)) {
-      return { ok: false, reason: `Private or loopback host blocked by VBAA egress policy: ${parsed.hostname}` };
-    }
-
-    const baseHref = parsed.href.endsWith("/") ? parsed.href : parsed.href.replace(/\/[^/]*$/, "/");
-    const manifestUrl = new URL("agent-manifest.json", baseHref).href;
-
-    try {
-      const mResp = await fetch(manifestUrl, { mode: "cors" });
-      if (!mResp.ok) {
-        const res = {
-          ok: false,
-          originUrl: baseHref,
-          manifestUrl,
-          httpStatus: mResp.status,
-          reason: `Could not fetch ${manifestUrl} (HTTP ${mResp.status}). Site may lack agent-manifest.json or CORS headers.`,
-        };
-        this.organism.lastPeerAudit = res;
-        await this.organism.receipts.append({
-          actor: "peer_resilience_prober",
-          action: "PROBE_PEER_SITE",
-          status: "FAILED",
-          detail: { manifestUrl, httpStatus: mResp.status },
-        });
-        await this._notify();
-        return res;
-      }
-      const manifest = await mResp.json();
-      let network = null;
-      const firstNet = Array.isArray(manifest.networks) ? manifest.networks[0] : null;
-      if (firstNet && firstNet.hocon) {
-        const netUrl = new URL(firstNet.hocon, manifestUrl).href;
-        try {
-          const nResp = await fetch(netUrl, { mode: "cors" });
-          if (nResp.ok) {
-            network = await nResp.json();
-          }
-        } catch {
-          network = null;
-        }
-      }
-      const audit = auditAgenticManifest(baseHref, manifest, network);
-      const result = { ok: true, manifestUrl, ...audit };
-      this.organism.lastPeerAudit = result;
-      await this.organism.receipts.append({
-        actor: "peer_resilience_prober",
-        action: "PROBE_PEER_SITE",
-        status: "EXECUTED",
-        detail: { manifestUrl, resilienceScore: audit.resilienceScore, grade: audit.grade },
-      });
-      await this._notify();
-      return result;
-    } catch (err) {
-      const res = {
-        ok: false,
-        originUrl: baseHref,
-        manifestUrl,
-        reason: `Browser CORS or network fetch failed for ${manifestUrl}: ${err.message}`,
-      };
-      this.organism.lastPeerAudit = res;
-      await this.organism.receipts.append({
-        actor: "peer_resilience_prober",
-        action: "PROBE_PEER_SITE",
-        status: "FAILED",
-        detail: { manifestUrl, error: err.message },
-      });
-      await this._notify();
-      return res;
-    }
-  }
-
-  exportReceiptJsonl() {
-    return this.organism.receipts.exportJsonl();
-  }
-}
+import { lab } from "./lab/controller.js";
+import { describeOutcome, describeProbe } from "./lab/describe.js";
 
 export class App {
-  static page = new ChaosLabPage();
-
   static mountUi() {
     if (typeof document === "undefined") return;
+    let shownAudit = null;
     const render = (state) => {
       // Heart organ
       const heartBadge = document.querySelector("#organ-heart-state");
@@ -174,7 +17,7 @@ export class App {
         heartBadge.dataset.status = state.heart.state.toLowerCase();
       }
       if (heartMeta) {
-        heartMeta.textContent = `Beat age: ${state.heart.beatAgeMs}ms · Failures: ${state.heart.consecutiveFailures} · Side-effects: ${state.heart.allowsSideEffects ? "ALLOWED" : "BLOCKED"}`;
+        heartMeta.textContent = `Beat age: ${state.heart.beatAgeMs}ms · Failures: ${state.heart.consecutiveFailures} · This organ ${state.heart.allowsSideEffects ? "allows" : "blocks"} side effects`;
       }
 
       // Metabolism organ
@@ -238,59 +81,49 @@ export class App {
         }
       }
 
-      // Peer audit result
+      // Peer audit result. It is written once, because the box may hold a newer refusal by now.
       const peerOut = document.querySelector("#peer-audit-output");
-      if (peerOut && state.lastPeerAudit) {
-        const a = state.lastPeerAudit;
-        if (!a.ok) {
-          peerOut.textContent = `Probe failed for ${a.manifestUrl || a.originUrl || "URL"}: ${a.reason}`;
-        } else {
-          const lines = [
-            `Peer: ${a.brand} (${a.originUrl}) — Score: ${a.resilienceScore}/100 [${a.grade}]`,
-            ...a.checks.map((c) => `  [${c.passed ? "PASS" : "FAIL"}] ${c.id}: ${c.label} (${c.detail})`),
-          ];
-          peerOut.textContent = lines.join("\n");
-        }
+      if (peerOut && state.lastPeerAudit !== shownAudit) {
+        shownAudit = state.lastPeerAudit;
+        peerOut.textContent = describeProbe(shownAudit);
       }
     };
 
-    App.page.onUpdate(render);
-    App.page.getState().then(render);
+    lab.onUpdate(render);
+    lab.getState().then(render);
 
     // Wire manual Chaos Lab buttons
     document.querySelectorAll("[data-chaos]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const scenario = btn.getAttribute("data-chaos");
         const statusEl = document.querySelector("#chaos-last-outcome");
-        const res = await App.page.injectChaos(scenario);
-        if (statusEl) {
-          statusEl.textContent = `[${res.defenseOutcome || "OK"}] ${res.summary || res.reason || ""}`;
-        }
+        const res = await lab.injectChaos(scenario);
+        if (statusEl) statusEl.textContent = describeOutcome(res);
       });
     });
 
     const haltBtn = document.querySelector("#btn-pull-halt");
     if (haltBtn) {
       haltBtn.addEventListener("click", async () => {
-        const res = await App.page.pullEmergencyHalt("MANUAL_RED_SWITCH_PULL");
+        const res = await lab.pullEmergencyHalt("MANUAL_RED_SWITCH_PULL");
         const statusEl = document.querySelector("#chaos-last-outcome");
-        if (statusEl) statusEl.textContent = `[HALT_PULLED] Receipt #${res.receipt.seq} latched. All autonomous actions now fail-closed.`;
+        if (statusEl) statusEl.textContent = `[HALT_PULLED] Receipt #${res.receipt.seq} latched. This page now refuses every fault, tamper test, probe and partner call until you authorize a grant reset or reload it.`;
       });
     }
 
     const resetBtn = document.querySelector("#btn-grant-reset");
     if (resetBtn) {
       resetBtn.addEventListener("click", async () => {
-        const res = await App.page.authorizeGrantRecovery("Operator verified flat state via UI grant button");
+        const res = await lab.authorizeGrantRecovery("Operator verified flat state via UI grant button");
         const statusEl = document.querySelector("#chaos-last-outcome");
-        if (statusEl) statusEl.textContent = `[GRANT_RECOVERY] Fresh organism epoch booted (Receipt #${res.receipt.seq}).`;
+        if (statusEl) statusEl.textContent = `[GRANT_RECOVERY] HALT and faults cleared. A new receipt chain starts with Receipt #${res.receipt.seq}.`;
       });
     }
 
     const verifyBtn = document.querySelector("#btn-verify-chain");
     if (verifyBtn) {
       verifyBtn.addEventListener("click", async () => {
-        const res = await App.page.verifyReceiptChain();
+        const res = await lab.verifyReceiptChain();
         const statusEl = document.querySelector("#chaos-last-outcome");
         if (statusEl) {
           statusEl.textContent = res.valid
@@ -303,7 +136,7 @@ export class App {
     const exportBtn = document.querySelector("#btn-export-jsonl");
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
-        const blob = new Blob([App.page.exportReceiptJsonl()], { type: "application/x-ndjson" });
+        const blob = new Blob([lab.exportReceiptJsonl()], { type: "application/x-ndjson" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "octopus-agent-receipts-v1.jsonl";
@@ -319,7 +152,8 @@ export class App {
         const input = document.querySelector("#peer-url-input");
         const out = document.querySelector("#peer-audit-output");
         if (out) out.textContent = "Probing peer agent-manifest.json via CORS…";
-        await App.page.probePeerSite(input ? input.value : "");
+        const res = await lab.probePeerSite(input ? input.value : "");
+        if (out) out.textContent = describeProbe(res);
       });
     }
   }

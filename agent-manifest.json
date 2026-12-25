@@ -15,9 +15,9 @@
       "sample_queries": [
         "Inspect the live vitals of all five OCTOPUS organs and verify the SHA-256 receipt chain.",
         "Run the budget_storm chaos test and explain how octo_metabolism stopped the runaway loop.",
-        "Inject a silent_policy_flip and corrupt_halt_oracle fault to test fail-closed behavior.",
+        "Inject a silent_policy_flip fault, then show that the next fault is refused until I authorize a grant reset.",
         "Test the VBAA firewall against an untrusted peer prompt-injection escalation attempt.",
-        "Probe https://worldwideagenticweb.org/ for Open Agentic Web homeostasis resilience.",
+        "Probe https://worldwideagenticweb.org/ for Open Agentic Web homeostasis resilience (requires my confirmation).",
         "Pull the emergency HALT kill-switch to lock the organism (requires my confirmation)."
       ]
     }
@@ -33,14 +33,14 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Closed peer policy: contacts only explicitly allowlisted HTTPS partner sites after visitor consent, plus grounded page-local organs."
+    "note": "Closed peer policy: the agents consult only allowlisted HTTPS partner sites, after visitor consent. The resilience auditor also reads the public files of a website that the visitor enters on the page or confirms in a dialog."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "octopus_chaos_lab",
     "front_man": "octopus_frontman",
     "available": false,
-    "reason": "Static browser-first bundle; peer sites invoke read-only homeostasis checks via the CORS action bridge."
+    "reason": "Static browser-first bundle; peer sites invoke homeostasis checks via the action bridge."
   },
   "theme": {
     "primary": "#00d4aa"

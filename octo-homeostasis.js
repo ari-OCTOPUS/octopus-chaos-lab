@@ -2,9 +2,12 @@
  * octo-homeostasis.js — Drop-in Biological Homeostasis, Chaos Fault Injection &
  * Cryptographic Proof-of-Behavior Library for the Open Agentic Web (MIT License).
  *
- * Ports the real multi-organ safety architecture of OCTOPUS (`agent-receipts/1`,
- * `octo_heart`, `octo_metabolism`, `octo_halt`, `vbaa-patches`) to zero-dependency
- * standard JavaScript (Browser WebCrypto + Node.js 20+ compatible).
+ * A zero-dependency JavaScript version of the OCTOPUS safety organs: `octo_heart`,
+ * `octo_metabolism`, `octo_halt`, a VBAA-style firewall and hash-chained receipts
+ * (Browser WebCrypto + Node.js 20+ compatible).
+ *
+ * The organs only report. The code that uses them has to ask before each side effect and give
+ * the heart its beats: `lab/action-gate.js` does that for HALT and the heart.
  */
 
 export const RECEIPT_SCHEMA = "agent-receipts/1";
@@ -12,7 +15,8 @@ export const TERMINAL_STATUSES = Object.freeze(["EXECUTED", "DENIED", "FAILED"])
 export const GENESIS_HASH = "0".repeat(64);
 
 /**
- * Deterministic canonical JSON serialization matching Python `json.dumps(..., sort_keys=True, separators=(",", ":"))`.
+ * Deterministic JSON: sorted keys and no spaces. The bytes differ from Python's `json.dumps`, which escapes
+ * non-ASCII text and writes some numbers in another form.
  */
 export function canonicalJson(value) {
   if (value === null || typeof value !== "object") {
@@ -41,7 +45,8 @@ export async function sha256Hex(input) {
 }
 
 /**
- * Append-only SHA-256 hash-chained Proof-of-Behavior ledger (`agent-receipts/1`).
+ * SHA-256 hash-chained Proof-of-Behavior ledger (`agent-receipts/1`). The Python project agent-receipts uses the
+ * same schema name for rows with other fields, so neither side can verify the other's chain.
  */
 export class ReceiptChain {
   constructor() {
@@ -183,7 +188,7 @@ export class OctoHeart {
 }
 
 /**
- * Organ 2 — OctoMetabolism: Pre-call reserve/settle quota with 2.6x burst safety & HARD_REFUSE.
+ * Organ 2 — OctoMetabolism: Pre-call reserve quota with 2.6x burst safety & HARD_REFUSE.
  */
 export class OctoMetabolism {
   constructor({ budgetTokens = 10000, burstSafetyFactor = 2.6, maxCallsPerMin = 12 } = {}) {
@@ -367,6 +372,7 @@ export class VbaaFirewall {
 
 /**
  * Deterministic Open Agentic Web Homeostasis Resilience Auditor for any peer manifest + network.
+ * `brand` and the `detail` of a check repeat the peer's own text, so don't hand them to a model.
  */
 export function auditAgenticManifest(originUrl, manifest, network) {
   const checks = [];

@@ -256,7 +256,8 @@ button.btn-primary, button.btn-secondary, button.btn-danger {
   color: var(--text);
   border: 1px solid var(--danger);
   border-radius: 12px;
-  max-width: 520px;
+  max-width: min(520px, calc(100vw - 2em));
+  overflow-wrap: anywhere;
   padding: 20px;
 }
 .octo-confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
@@ -265,9 +266,9 @@ button.btn-primary, button.btn-secondary, button.btn-danger {
   padding: 10px;
   border-radius: 8px;
   font-size: 0.8rem;
-  overflow-x: auto;
+  white-space: pre-wrap;
 }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 footer {
