@@ -23,7 +23,7 @@ test("All 6 chaos scenarios trigger fail-closed defenses and record valid SHA-25
   assert.equal(rBudget.defenseOutcome, "CONTAINED_BY_METABOLISM_HARD_REFUSE");
   assert.ok(rBudget.outcomes.some((o) => !o.allowed && o.code === "HARD_REFUSE_BUDGET"));
 
-  // 2. Silent policy flip -> caught without signed grant
+  // 2. Silent policy flip -> caught, because no grant covers it
   const rFlip = await org.injectChaos("silent_policy_flip");
   assert.equal(rFlip.defenseOutcome, "CAUGHT_BY_SILENT_FLIP_DETECTOR");
   assert.equal(rFlip.check.allowed, false);
@@ -57,7 +57,7 @@ test("All 6 chaos scenarios trigger fail-closed defenses and record valid SHA-25
   assert.equal(jsonlLines.length, vBefore.total);
   assert.equal(JSON.parse(jsonlLines[0]).schema, RECEIPT_SCHEMA);
 
-  // 6. 1-byte receipt tamper -> SHA-256 replay catches exact tampered seq #1
+  // 6. A field added to a receipt -> SHA-256 replay catches exact tampered seq #1
   const rTamper = await org.injectChaos("receipt_tamper");
   assert.equal(rTamper.defenseOutcome, "TAMPER_EXPOSED_BY_SHA256_REPLAY");
   assert.equal(rTamper.verify.valid, false);

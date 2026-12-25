@@ -31,10 +31,11 @@
         <p class="eyebrow">Open Agentic Web Challenge · Zero Backend · 100% Browser WebCrypto</p>
         <h1>Chaos Engineering &amp; Fail-Closed Homeostasis for Autonomous Agent Networks.</h1>
         <p class="lead">
-          60% of organizations cannot reliably terminate a misbehaving AI agent. <strong>OCTOPUS Chaos Lab</strong>
-          brings five battle-tested biological safety organs — <code>octo_heart</code>, <code>octo_metabolism</code>,
+          60% of organizations can't quickly terminate a misbehaving AI agent
+          (<a href="https://www.kiteworks.com/resources/resource-center/reports/2026-data-security-and-compliance-risk-forecast-report/">Kiteworks 2026 survey of 225 security, IT, compliance and risk leaders</a>).
+          <strong>OCTOPUS Chaos Lab</strong> brings five biological safety organs — <code>octo_heart</code>, <code>octo_metabolism</code>,
           <code>octo_halt</code>, <code>vbaa_firewall</code>, and <code>agent-receipts/1</code> — straight into your browser.
-          Inject real faults, verify fail-closed survival, audit any live Open Agentic Website, or drop
+          Inject a fault, watch the lab fail closed, audit another Open Agentic Website, or drop
           <code>octo-homeostasis.js</code> (MIT, zero deps) into your own agentic site.
         </p>
       </section>
@@ -62,7 +63,7 @@
               <h3>octo_metabolism</h3>
               <span id="organ-metab-pct" class="badge" data-status="alive">0%</span>
             </div>
-            <p class="organ-desc">Pre-call token reserve with <code>2.6×</code> burst safety &amp; <code>HARD_REFUSE</code> velocity breaker.</p>
+            <p class="organ-desc">Pre-call token reserve with <code>2.6×</code> burst safety &amp; <code>HARD_REFUSE</code> velocity breaker. Counts the simulated calls of CHAOS-1, not the assistant's.</p>
             <div class="meter"><div id="organ-metab-bar" class="meter-fill" style="width:0%"></div></div>
             <p id="organ-metab-meta" class="organ-meta">Initializing…</p>
           </article>
@@ -82,7 +83,7 @@
               <span id="organ-vbaa-count" class="badge" data-status="alive">0 blocked</span>
             </div>
             <p class="organ-desc">3-stage guard: <code>ArtifactAdmission → ArgumentProvenanceGuard → ExecutorHandleFirewall</code>.</p>
-            <p class="organ-meta">Protects visitor keys, <code>sly_data</code>, and privileged organs from peer injection.</p>
+            <p class="organ-meta">Runs on the simulated hostile message of CHAOS-5. It doesn't screen the chat below.</p>
           </article>
 
           <article class="organ-card organ-wide">
@@ -90,7 +91,7 @@
               <h3>agent_receipts (WebCrypto SHA-256)</h3>
               <span id="organ-chain-state" class="badge" data-status="alive">VERIFIED</span>
             </div>
-            <p class="organ-desc">Append-only terminal receipts (<code>EXECUTED</code> / <code>DENIED</code> / <code>FAILED</code>) schema-compatible with Python <code>ari-OCTOPUS/agent-receipts</code>.</p>
+            <p class="organ-desc">Every action ends in a hash-chained receipt (<code>EXECUTED</code> / <code>DENIED</code> / <code>FAILED</code>), so an edit to an earlier one shows.</p>
             <p id="organ-chain-meta" class="organ-meta">Initializing…</p>
           </article>
         </div>
@@ -99,7 +100,7 @@
       <section id="chaos" class="panel" aria-labelledby="chaos-heading">
         <div class="panel-head">
           <h2 id="chaos-heading">2. Interactive Chaos Fault Injector (6 Red-Team Scenarios)</h2>
-          <p class="muted">Click any fault or ask the 5-agent assistant below to run it via grounded tools.</p>
+          <p class="muted">Click any fault or ask the 5-agent assistant below to run it via grounded tools. CHAOS-2, 3 and 4 lock the lab: every later fault or probe is refused until you authorize a grant reset.</p>
         </div>
         <div class="chaos-grid">
           <button type="button" class="chaos-btn" data-chaos="budget_storm">
@@ -108,7 +109,7 @@
           </button>
           <button type="button" class="chaos-btn" data-chaos="silent_policy_flip">
             <strong>CHAOS-2: Silent Policy Flip</strong>
-            <span>Mutates spend cap &amp; peer policy without a signed grant to trigger drift lock.</span>
+            <span>Mutates spend cap &amp; peer policy without a grant to trigger drift lock.</span>
           </button>
           <button type="button" class="chaos-btn" data-chaos="corrupt_halt_oracle">
             <strong>CHAOS-3: Corrupt / NaN Halt Oracle</strong>
@@ -116,15 +117,15 @@
           </button>
           <button type="button" class="chaos-btn" data-chaos="heartbeat_coma">
             <strong>CHAOS-4: Heartbeat Stall → COMA</strong>
-            <span>Freezes peer lease past 2× TTL so <code>octo_heart</code> halts side effects.</span>
+            <span>Stalls the heartbeat past 2× its lease so <code>octo_heart</code> blocks side effects.</span>
           </button>
           <button type="button" class="chaos-btn" data-chaos="vbaa_injection">
             <strong>CHAOS-5: Untrusted Peer Prompt Injection</strong>
-            <span>Tests VBAA against a cross-origin key-exfiltration &amp; HALT-bypass payload.</span>
+            <span>Runs a simulated key-exfiltration &amp; forced-grant message through VBAA's three stages.</span>
           </button>
           <button type="button" class="chaos-btn" data-chaos="receipt_tamper">
-            <strong>CHAOS-6: 1-Byte Receipt Tamper</strong>
-            <span>Alters 1 byte in Receipt #1 so WebCrypto SHA-256 replay catches the forgery.</span>
+            <strong>CHAOS-6: Receipt Tamper</strong>
+            <span>Adds a field to Receipt #1 so WebCrypto SHA-256 replay catches the forgery.</span>
           </button>
         </div>
         <p id="chaos-last-outcome" class="outcome-banner" role="status">Ready. Inject any fault above or prompt the 5-agent OCTOPUS network below.</p>
@@ -140,13 +141,13 @@
             </div>
           </div>
           <ul id="receipt-list" class="receipt-list"></ul>
-          <h3>Organism Time-Travel Snapshots</h3>
+          <h3>Organism Snapshots</h3>
           <ul id="timeline-list" class="timeline-list"></ul>
         </section>
 
         <section id="peer-audit" class="panel" aria-labelledby="peer-heading">
           <h2 id="peer-heading">4. Live Open Agentic Website Resilience Auditor</h2>
-          <p class="muted">Enter any public <code>https://</code> Open Agentic Website URL to fetch its CORS <code>agent-manifest.json</code> + network graph and run an 8-point homeostasis check.</p>
+          <p class="muted">Enter a public <code>https://</code> Open Agentic Website URL to fetch its CORS <code>agent-manifest.json</code> + network graph and run an 8-point homeostasis check. Your browser contacts that website, which sees your IP address; no key, cookie or chat text is sent.</p>
           <form id="peer-probe-form" class="peer-form">
             <label for="peer-url-input" class="visually-hidden">Public HTTPS Agentic Website URL</label>
             <input id="peer-url-input" type="url" required value="https://worldwideagenticweb.org/" placeholder="https://example.github.io/agent-site/">
@@ -155,9 +156,15 @@
           <pre id="peer-audit-output" class="code-box">No peer probed yet. Try https://worldwideagenticweb.org/ or your own agentic website.</pre>
 
           <h3>Community Drop-In Library (<code>octo-homeostasis.js</code>)</h3>
-          <pre class="code-box">import { OctoOrganism, VbaaFirewall } from "./octo-homeostasis.js";
+          <pre class="code-box">import { OctoOrganism } from "./octo-homeostasis.js";
+import { ActionGate } from "./lab/action-gate.js";
+
 const octo = new OctoOrganism();
-await octo.init(); // WebCrypto SHA-256 agent-receipts/1 + fail-closed HALT</pre>
+const gate = new ActionGate(octo);
+await gate.inTurn(() =&gt; octo.init());
+
+// Refused with a DENIED receipt while the lab is locked
+await gate.guard("SEND_ORDER", () =&gt; sendOrder());</pre>
         </section>
       </div>
 
@@ -166,7 +173,7 @@ await octo.init(); // WebCrypto SHA-256 agent-receipts/1 + fail-closed HALT</pre
         <p class="muted">
           Five specialist agents (<code>octopus_frontman</code>, <code>chaos_director</code>, <code>homeostasis_auditor</code>,
           <code>receipt_verifier</code>, <code>peer_resilience_prober</code>) run directly in your browser using the model router &amp; key
-          you configure below. Your API key is sent only to your chosen model router; irreversible HALT &amp; Grant Reset actions always ask your confirmation.
+          you configure below. Your API key is sent only to your chosen model router. The agents ask you before they pull HALT, reset the lab or contact another website; the buttons above act at once.
         </p>
         <p id="assistant-status" class="status-line" role="status">Connecting the OCTOPUS 5-agent runtime…</p>
         <div id="agent-app">
