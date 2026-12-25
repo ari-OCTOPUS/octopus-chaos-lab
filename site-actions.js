@@ -5,7 +5,7 @@
  * (`probe_peer_site`, `pull_emergency_halt`, `authorize_grant_recovery`), which the runtime
  * runs only after the visitor confirms them (Conformance P3 + P4).
  */
-import { App } from "./script.js";
+import { lab } from "./lab/controller.js";
 
 class SiteActions {
   static registerActions(actions) {
@@ -28,7 +28,7 @@ class SiteActions {
         properties: {},
         additionalProperties: false,
       },
-      execute: () => App.page.getState(),
+      execute: () => lab.getState(),
     };
   }
 
@@ -61,7 +61,7 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => App.page.injectChaos(args.scenario, args.payload || ""),
+      execute: (args) => lab.injectChaos(args.scenario, args.payload || ""),
     };
   }
 
@@ -75,7 +75,7 @@ class SiteActions {
         properties: {},
         additionalProperties: false,
       },
-      execute: () => App.page.verifyReceiptChain(),
+      execute: () => lab.verifyReceiptChain(),
     };
   }
 
@@ -89,7 +89,7 @@ class SiteActions {
         properties: {},
         additionalProperties: false,
       },
-      execute: () => App.page.simulateTamper(),
+      execute: () => lab.simulateTamper(),
     };
   }
 
@@ -111,7 +111,7 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => App.page.probePeerSite(args.url),
+      execute: (args) => lab.probePeerSite(args.url),
     };
   }
 
@@ -133,7 +133,7 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => App.page.pullEmergencyHalt(args.reason),
+      execute: (args) => lab.pullEmergencyHalt(args.reason),
     };
   }
 
@@ -155,7 +155,7 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => App.page.authorizeGrantRecovery(args.operator_note),
+      execute: (args) => lab.authorizeGrantRecovery(args.operator_note),
     };
   }
 }

@@ -50,9 +50,27 @@ await gate.guard("SEND_ORDER", () => sendOrder());
 - The Python project `agent-receipts` uses the same schema name for rows with other fields. Neither side can verify the other's chain.
 - A probe refuses IP addresses, local names and redirects, but a browser doesn't show which address a public name leads to.
 
+## Modules
+
+| File | Its one job |
+|---|---|
+| `octo-homeostasis.js` | The five organs, for any site |
+| `lab/action-gate.js` | Asks the organs before each side effect, for any site |
+| `lab/peer-probe.js` | Reads and scores another website, and passes none of its text on |
+| `lab/controller.js` | Joins the three above into the one lab that everything here shares |
+| `lab/describe.js`, `script.js` | The page: its words, and its buttons |
+| `site.js`, `site-actions.js`, `bridge/` | The agents: chat and dialogs, tools, and calls from other sites |
+| `runtime/` | The challenge's reference runtime, unchanged (`runtime.sha256`) |
+| `satellite.json`, `tools/live.mjs` | For a machine that looks after this site: what may run, and what needs the owner |
+
 ## Run & Verify Locally
 
 ```bash
-node serve.mjs                 # then open the address it prints
-node --test tests/*.test.mjs   # Node 20+
+node serve.mjs    # then open the address it prints
+node --test       # Node 20+
+
+# Does the live site serve the commit that is checked out here? 0 = yes, 1 = no, 2 = couldn't read it
+node tools/live.mjs https://ari-octopus.github.io/octopus-chaos-lab/
 ```
+
+A merge to `main` publishes the site.

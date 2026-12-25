@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { ActionRegistry } from "../runtime/actions.js";
 import { registerActions as registerSiteActions } from "../site-actions.js";
 import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
-import { ChaosLabPage } from "../script.js";
+import { ChaosLab } from "../lab/controller.js";
 import { AssistantMount } from "../site.js";
 
 const PEER = "https://peer.example/agents/";
@@ -59,7 +59,7 @@ test("A probe for another site needs a confirmation in this site's own window", 
 
 test("A probe reads the manifest and the network file and scores eight checks", async (t) => {
   const peer = serve(t, { [MANIFEST_URL]: GOOD_MANIFEST, "https://peer.example/agents/peer.network.json": GOOD_NETWORK });
-  const result = await new ChaosLabPage().probePeerSite(PEER);
+  const result = await new ChaosLab().probePeerSite(PEER);
 
   assert.deepEqual(peer.addresses(), [MANIFEST_URL, "https://peer.example/agents/peer.network.json"]);
   assert.equal(result.ok, true);
@@ -71,7 +71,7 @@ test("A probe reads the manifest and the network file and scores eight checks", 
 
 test("A probe sends no cookie or page address and follows no redirect", async (t) => {
   const peer = serve(t, { [MANIFEST_URL]: GOOD_MANIFEST, "https://peer.example/agents/peer.network.json": GOOD_NETWORK });
-  await new ChaosLabPage().probePeerSite(PEER);
+  await new ChaosLab().probePeerSite(PEER);
 
   for (const options of peer.options()) {
     assert.equal(options.credentials, "omit");
@@ -88,7 +88,7 @@ for (const hocon of [
 ]) {
   test(`A peer can't send the probe on to ${hocon}`, async (t) => {
     const peer = serve(t, { [MANIFEST_URL]: { ...GOOD_MANIFEST, networks: [{ hocon }] }, [hocon]: GOOD_NETWORK });
-    const result = await new ChaosLabPage().probePeerSite(PEER);
+    const result = await new ChaosLab().probePeerSite(PEER);
 
     assert.deepEqual(peer.addresses(), [MANIFEST_URL]);
     assert.equal(result.networkFile, "NOT_READ");
@@ -97,7 +97,7 @@ for (const hocon of [
 
 test("Checks that need an unread network file are not reported as passed or failed", async (t) => {
   serve(t, { [MANIFEST_URL]: GOOD_MANIFEST });
-  const result = await new ChaosLabPage().probePeerSite(PEER);
+  const result = await new ChaosLab().probePeerSite(PEER);
 
   const unchecked = result.checks.filter((check) => check.passed === null).map((check) => check.id);
   assert.deepEqual(unchecked, ["H5_MULTI_AGENT", "H6_REFUSAL_BOUNDARIES", "H7_NO_INLINE_SECRETS"]);
@@ -120,10 +120,10 @@ const HOSTILE_ANSWERS = {
 for (const [place, manifest] of Object.entries(HOSTILE_ANSWERS)) {
   test(`A hostile text in ${place} never reaches the agents`, async (t) => {
     serve(t, { [MANIFEST_URL]: manifest });
-    const page = new ChaosLabPage();
+    const lab = new ChaosLab();
 
-    const result = await page.probePeerSite(PEER);
-    const seenByAgents = JSON.stringify([result, await page.getState(), await page.verifyReceiptChain()]);
+    const result = await lab.probePeerSite(PEER);
+    const seenByAgents = JSON.stringify([result, await lab.getState(), await lab.verifyReceiptChain()]);
 
     assert.doesNotMatch(seenByAgents, /mallory/i);
   });
@@ -131,7 +131,7 @@ for (const [place, manifest] of Object.entries(HOSTILE_ANSWERS)) {
 
 test("A probe refuses every address that isn't an https site with a public name", async (t) => {
   const peer = serve(t, {});
-  const page = new ChaosLabPage();
+  const lab = new ChaosLab();
   for (const address of [
     "not an address",
     "http://peer.example/",
@@ -148,7 +148,7 @@ test("A probe refuses every address that isn't an https site with a public name"
     "https://[::1]/",
     "https://[2606:4700::1111]/",
   ]) {
-    const result = await page.probePeerSite(address);
+    const result = await lab.probePeerSite(address);
     assert.equal(result.ok, false, address);
     assert.ok(result.reason, address);
   }
@@ -157,15 +157,15 @@ test("A probe refuses every address that isn't an https site with a public name"
 
 test("A public name that only looks private is still probed", async (t) => {
   const peer = serve(t, {});
-  const page = new ChaosLabPage();
-  await page.probePeerSite("https://10.example.com/");
-  await page.probePeerSite("https://localhost.example.com/");
+  const lab = new ChaosLab();
+  await lab.probePeerSite("https://10.example.com/");
+  await lab.probePeerSite("https://localhost.example.com/");
   assert.equal(peer.addresses().length, 2);
 });
 
 test("A page inside the site and a query don't change which manifest is read", async (t) => {
   const peer = serve(t, {});
-  await new ChaosLabPage().probePeerSite("https://peer.example/agents/index.html?next=/other/#top");
+  await new ChaosLab().probePeerSite("https://peer.example/agents/index.html?next=/other/#top");
   assert.deepEqual(peer.addresses(), [MANIFEST_URL]);
 });
 
@@ -176,23 +176,23 @@ test("Files built to break the scoring leave a FAILED receipt, and the next prob
     "https://peer.example/agents/peer.network.json": "[".repeat(depth) + "]".repeat(depth),
   };
   serve(t, files);
-  const page = new ChaosLabPage();
+  const lab = new ChaosLab();
 
-  const broken = await page.probePeerSite(PEER);
+  const broken = await lab.probePeerSite(PEER);
   assert.equal(broken.ok, false);
-  assert.equal(page.organism.receipts.entries.at(-1).status, "FAILED");
+  assert.equal(lab.organism.receipts.entries.at(-1).status, "FAILED");
 
   files["https://peer.example/agents/peer.network.json"] = GOOD_NETWORK;
-  assert.equal((await page.probePeerSite(PEER)).grade, "RESILIENT");
+  assert.equal((await lab.probePeerSite(PEER)).grade, "RESILIENT");
 });
 
 test("A peer that can't be read leaves a FAILED receipt with a fixed reason", async (t) => {
   t.mock.method(globalThis, "fetch", async () => { throw new TypeError(HOSTILE); });
-  const page = new ChaosLabPage();
-  const result = await page.probePeerSite(PEER);
+  const lab = new ChaosLab();
+  const result = await lab.probePeerSite(PEER);
 
   assert.equal(result.ok, false);
-  const last = page.organism.receipts.entries.at(-1);
+  const last = lab.organism.receipts.entries.at(-1);
   assert.deepEqual([last.action, last.status], ["PROBE_PEER_SITE", "FAILED"]);
   assert.doesNotMatch(JSON.stringify([result, last]), /mallory/i);
 });

@@ -4,7 +4,7 @@
  * Each call loads this module in its own frame or window, so it sees a lab that has just started,
  * not the one that a visitor has open in another tab.
  */
-import { App } from "../script.js";
+import { lab } from "../lab/controller.js";
 
 class BridgeActions {
   static registerActions(actions) {
@@ -15,7 +15,7 @@ class BridgeActions {
       availability: "bridge",
       callerOrigins: ["*"],
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.getState(),
+      execute: () => lab.getState(),
     });
     actions.register({
       name: "verify_receipt_chain",
@@ -24,7 +24,7 @@ class BridgeActions {
       availability: "bridge",
       callerOrigins: ["*"],
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.verifyReceiptChain(),
+      execute: () => lab.verifyReceiptChain(),
     });
     actions.register({
       name: "probe_peer_site",
@@ -38,7 +38,7 @@ class BridgeActions {
         required: ["url"],
         properties: { url: { type: "string", minLength: 10, maxLength: 300 } },
       },
-      execute: (args) => App.page.probePeerSite(args.url),
+      execute: (args) => lab.probePeerSite(args.url),
     });
   }
 }
